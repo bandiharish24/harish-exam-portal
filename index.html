@@ -2,71 +2,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harish Exam Portal</title>
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f0f4f8;
-  margin: 0;
-  text-align: center;
-}
-header {
-  background: #123b65;
-  color: white;
-  padding: 25px;
-}
-.card {
-  background: white;
-  margin: 20px auto;
-  padding: 20px;
-  max-width: 500px;
-  border-radius: 12px;
-}
-button {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  background: #123b65;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harish Exam Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="questions.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-
 <header>
-<h1>Harish Exam Portal</h1>
-<p>TGPSC Group 2 Preparation</p>
+  <h1>Harish Exam Portal</h1>
+  <p>Learn • Practice • Achieve</p>
 </header>
 
-<div class="card">
-<h2>Indian Polity</h2>
-<p>Which Article deals with the Finance Commission?</p>
+<main>
+  <section id="home">
+    <h2>TGPSC Group 2 Preparation</h2>
+    <p>Select a subject to start your practice test.</p>
+    <div id="subjects" class="grid"></div>
+    <h2>Recent Test History</h2>
+    <div id="history"></div>
+  </section>
 
-<button onclick="check(false)">Article 148</button>
-<button onclick="check(true)">Article 280</button>
-<button onclick="check(false)">Article 324</button>
-<button onclick="check(false)">Article 315</button>
+  <section id="exam" hidden>
+    <div class="toolbar">
+      <h2 id="exam-title"></h2>
+      <strong id="timer"></strong>
+    </div>
+    <progress id="progress"></progress>
+    <div class="panel">
+      <p id="question-number"></p>
+      <h3 id="question"></h3>
+      <div id="options"></div>
+      <div class="toolbar">
+        <button id="previous">Previous</button>
+        <button id="next">Next</button>
+      </div>
+    </div>
+    <div id="palette"></div>
+    <button class="submit" id="submit">Submit Test</button>
+  </section>
 
-<h3 id="result" aria-live="polite"></h3>
-</div>
+  <section id="results" hidden>
+    <h2>Test Results</h2>
+    <div class="panel" id="score"></div>
+    <button id="return-home">Back to Dashboard</button>
+    <h2>Answer Review</h2>
+    <div id="review"></div>
+  </section>
+</main>
 
-<script>
-function check(correct) {
-  const result = document.getElementById("result");
-  result.textContent = correct
-    ? "Correct! Article 280"
-    : "Incorrect! Answer: Article 280";
-  result.style.color = correct ? "green" : "red";
-}
-</script>
-
+<footer>Harish Exam Portal | Practice for Success</footer>
 </body>
 </html>
-
