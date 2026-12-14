@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Login | Harish Exam Portal</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase.js" defer></script>
+<script src="auth.js" defer></script>
+
+<style>
+.auth-card {
+  max-width: 420px;
+  margin: 35px auto;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.auth-card button {
+  width: 100%;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Harish Exam Portal</h1>
+  <p>Student Account</p>
+</header>
+
+<main>
+  <div class="panel auth-card">
+    <h2 id="auth-title">Student Login</h2>
+
+    <form id="auth-form">
+
+      <input id="full-name"
+        type="text"
+        placeholder="Full Name"
+        autocomplete="name"
+        hidden>
+
+      <input id="email"
+        type="email"
+        placeholder="Email Address"
+        autocomplete="email"
+        required>
+
+      <input id="password"
+        type="password"
+        placeholder="Password"
+        minlength="8"
+        autocomplete="current-password"
+        required>
+
+      <button id="auth-submit" type="submit">
+        Login
+      </button>
+
+    </form>
+
+    <button id="toggle-mode" type="button">
+      Create New Account
+    </button>
+
+    <p id="message" role="status"></p>
+
+    <a href="index.html">Back to Homepage</a>
+  </div>
+</main>
+
+</body>
+</html>
