@@ -1,1 +1,72 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harish Exam Portal</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f4f8;
+  margin: 0;
+  text-align: center;
+}
+header {
+  background: #123b65;
+  color: white;
+  padding: 25px;
+}
+.card {
+  background: white;
+  margin: 20px auto;
+  padding: 20px;
+  max-width: 500px;
+  border-radius: 12px;
+}
+button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  background: #123b65;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Harish Exam Portal</h1>
+<p>TGPSC Group 2 Preparation</p>
+</header>
+
+<div class="card">
+<h2>Indian Polity</h2>
+<p>Which Article deals with the Finance Commission?</p>
+
+<button onclick="check(false)">Article 148</button>
+<button onclick="check(true)">Article 280</button>
+<button onclick="check(false)">Article 324</button>
+<button onclick="check(false)">Article 315</button>
+
+<h3 id="result" aria-live="polite"></h3>
+</div>
+
+<script>
+function check(correct) {
+  const result = document.getElementById("result");
+  result.textContent = correct
+    ? "Correct! Article 280"
+    : "Incorrect! Answer: Article 280";
+  result.style.color = correct ? "green" : "red";
+}
+</script>
+
+</body>
+</html>
+
