@@ -1,0 +1,138 @@
+
+* {
+  box-sizing: border-box;
+}
+:root {
+  --primary: #2563eb;
+  --navy: #0f172a;
+  --green: #15803d;
+  --red: #dc2626;
+}
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+header {
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  padding: 28px 16px;
+}
+header h1, header p {
+  margin: 4px;
+}
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+  min-height: 75vh;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.panel, .subject {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #0000000d;
+  margin-bottom: 16px;
+}
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.93);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid orange;
+}
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #e2e8f0;
+  color: var(--navy);
+  margin: 10px 0;
+}
+.option.selected {
+  background: var(--primary);
+  color: white;
+}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+#timer {
+  color: var(--red);
+  font-size: 22px;
+}
+#question {
+  white-space: pre-line;
+}
+#palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+#palette button {
+  background: #64748b;
+}
+#palette .answered {
+  background: var(--green);
+}
+#palette .current {
+  outline: 3px solid orange;
+}
+progress {
+  width: 100%;
+  height: 15px;
+  margin-bottom: 16px;
+}
+.submit {
+  background: var(--green);
+  width: 100%;
+}
+.correct {
+  border-left: 5px solid var(--green);
+}
+.wrong {
+  border-left: 5px solid var(--red);
+}
+footer {
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  main {
+    padding: 12px;
+  }
+  header h1 {
+    font-size: 25px;
+  }
+  .panel {
+    padding: 16px;
+  }
+}
