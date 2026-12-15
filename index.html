@@ -2,74 +2,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Harish Exam Portal</title>
-  <link rel="stylesheet" href="style.css">
-  
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="supabase.js" defer></script>
-  <script src="questions.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="session.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harish Exam Portal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(135deg,#102c4c,#2563eb);
+    color: white;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+#account {
+    margin-top: 20px;
+}
+
+#account a, #account button {
+    background: white;
+    color: #173b59;
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.welcome {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    margin-top: 0;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 18px;
+}
+
+.module {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border-top: 4px solid var(--accent);
+    box-shadow: 0 3px 12px #0000000d;
+    text-decoration: none;
+    color: #1e293b;
+    transition: transform 0.2s;
+}
+
+.module:hover {
+    transform: translateY(-3px);
+}
+
+.module .icon {
+    font-size: 34px;
+}
+
+.module h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.module p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+    min-height: 40px;
+}
+
+.available {
+    font-size: 12px;
+    color: #15803d;
+    font-weight: bold;
+}
+
+.pending {
+    font-size: 12px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width: 850px) {
+    .dashboard {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width: 450px) {
+    .container {
+        padding: 12px;
+    }
+
+    .dashboard {
+        gap: 12px;
+    }
+
+    .module {
+        padding: 15px;
+    }
+
+    .module h3 {
+        font-size: 16px;
+    }
+}
+</style>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="supabase.js"></script>
+<script defer src="session.js"></script>
+
 </head>
+
 <body>
-<div id="account"></div>
+
 <header>
-  <h1>Harish Exam Portal</h1>
-  <p>Learn • Practice • Achieve</p>
+    <h1>🎓 Harish Exam Portal</h1>
+    <p>Learn • Practise • Achieve</p>
+    <div id="account">
+        <a href="login.html">Login / Register</a>
+    </div>
 </header>
 
-<div style="text-align:center; padding:20px;">
-    <a href="library.html"
-       style="display:inline-block;
-              background:#2563eb;
-              color:white;
-              padding:15px 30px;
-              border-radius:8px;
-              text-decoration:none;
-              font-weight:bold;">
-        📚 Digital Library
-    </a>
+<main class="container">
+
+<section class="welcome">
+    <h2>Welcome to Your Learning Dashboard</h2>
+    <p>Prepare systematically for competitive examinations.</p>
+</section>
+
+<h2>Explore Your Learning Modules</h2>
+
+<div class="dashboard">
+
+<a href="library.html" class="module"
+style="--accent:#2563eb">
+    <div class="icon">📚</div>
+    <h3>Digital Library</h3>
+    <p>Subject-wise books and study materials.</p>
+    <span class="available">Available</span>
+</a>
+
+<a href="practice.html" class="module"
+style="--accent:#16a34a">
+    <div class="icon">📝</div>
+    <h3>Practice Tests</h3>
+    <p>Subject-wise and topic-wise MCQs.</p>
+    <span class="available">Available</span>
+</a>
+
+<div class="module" style="--accent:#9333ea">
+    <div class="icon">⏱️</div>
+    <h3>Mock Exams</h3>
+    <p>Full-length timed examinations.</p>
+    <span class="pending">Coming Soon</span>
 </div>
 
-<main>
-  <section id="home">
-    <h2>TGPSC Group 2 Preparation</h2>
-    <p>Select a subject to start your practice test.</p>
-    <div id="subjects" class="grid"></div>
-    <h2>Recent Test History</h2>
-    <div id="history"></div>
-  </section>
+<div class="module" style="--accent:#ea580c">
+    <div class="icon">📄</div>
+    <h3>Previous Papers</h3>
+    <p>Previous year examination questions.</p>
+    <span class="pending">Coming Soon</span>
+</div>
 
-  <section id="exam" hidden>
-    <div class="toolbar">
-      <h2 id="exam-title"></h2>
-      <strong id="timer"></strong>
-    </div>
-    <progress id="progress"></progress>
-    <div class="panel">
-      <p id="question-number"></p>
-      <h3 id="question"></h3>
-      <div id="options"></div>
-      <div class="toolbar">
-        <button id="previous">Previous</button>
-        <button id="next">Next</button>
-      </div>
-    </div>
-    <div id="palette"></div>
-    <button class="submit" id="submit">Submit Test</button>
-  </section>
+<div class="module" style="--accent:#0891b2">
+    <div class="icon">📅</div>
+    <h3>Daily Tests</h3>
+    <p>Daily MCQs and regular practice.</p>
+    <span class="pending">Coming Soon</span>
+</div>
 
-  <section id="results" hidden>
-    <h2>Test Results</h2>
-    <div class="panel" id="score"></div>
-    <button id="return-home">Back to Dashboard</button>
-    <h2>Answer Review</h2>
-    <div id="review"></div>
-  </section>
+<div class="module" style="--accent:#db2777">
+    <div class="icon">📊</div>
+    <h3>My Performance</h3>
+    <p>Track marks, accuracy and progress.</p>
+    <span class="pending">Coming Soon</span>
+</div>
+
+<div class="module" style="--accent:#854d0e">
+    <div class="icon">📒</div>
+    <h3>Revision Notes</h3>
+    <p>Quick revision and important concepts.</p>
+    <span class="pending">Coming Soon</span>
+</div>
+
+<div class="module" style="--accent:#475569">
+    <div class="icon">🔖</div>
+    <h3>My Bookmarks</h3>
+    <p>Saved questions and study materials.</p>
+    <span class="pending">Coming Soon</span>
+</div>
+
+</div>
+
 </main>
 
-<footer>Harish Exam Portal | Practice for Success</footer>
+<footer>
+    Harish Exam Portal © 2026<br>
+    Your Journey Towards Success
+</footer>
+
 </body>
 </html>
