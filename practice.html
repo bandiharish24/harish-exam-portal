@@ -2,80 +2,445 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Harish Exam Portal</title>
-  <link rel="stylesheet" href="style.css">
-  
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="supabase.js" defer></script>
-  <script src="questions.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="session.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Tests | Harish Exam Portal</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #102c4c;
+    color: white;
+    padding: 24px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.subjects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    gap: 14px;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 13px;
+}
+
+.subject {
+    background: white;
+    border-top: 4px solid #2563eb;
+    min-height: 110px;
+    color: #173b59;
+    font-weight: bold;
+}
+
+.primary {
+    background: #2563eb;
+    color: white;
+}
+
+.secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.submit {
+    background: #15803d;
+    color: white;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f1f5f9;
+    border: 2px solid transparent;
+    margin: 10px 0;
+}
+
+.option.selected {
+    border-color: #2563eb;
+    background: #dbeafe;
+}
+
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.number {
+    background: #e2e8f0;
+}
+
+.number.answered {
+    background: #16a34a;
+    color: white;
+}
+
+.number.current {
+    outline: 2px solid #2563eb;
+}
+
+.correct { color: #15803d; }
+.wrong { color: #dc2626; }
+
+#timer {
+    color: #dc2626;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
 </head>
-<body
-  <div style="padding:15px;">
-    <a href="index.html"
-       style="color:#2563eb;font-weight:bold;">
-        ← Back to Dashboard
-    </a>
-</div>>
-<div id="account"></div>
+
+<body>
+
 <header>
-  <h1>Harish Exam Portal</h1>
-  <p>Learn • Practice • Achieve</p>
+    <a href="index.html">← Back to Dashboard</a>
+    <h1>📝 Practice Tests</h1>
+    <p>Harish Exam Portal</p>
 </header>
 
-<div style="text-align:center; padding:20px;">
-    <a href="library.html"
-       style="display:inline-block;
-              background:#2563eb;
-              color:white;
-              padding:15px 30px;
-              border-radius:8px;
-              text-decoration:none;
-              font-weight:bold;">
-        📚 Digital Library
-    </a>
-</div>
-
 <main>
-  <section id="home">
-    <h2>TGPSC Group 2 Preparation</h2>
-    <p>Select a subject to start your practice test.</p>
-    <div id="subjects" class="grid"></div>
-    <h2>Recent Test History</h2>
-    <div id="history"></div>
-  </section>
 
-  <section id="exam" hidden>
-    <div class="toolbar">
-      <h2 id="exam-title"></h2>
-      <strong id="timer"></strong>
-    </div>
-    <progress id="progress"></progress>
+<section id="selection">
+    <h2>Select Your Subject</h2>
+    <div class="subjects" id="subjects"></div>
+</section>
+
+<section id="exam" hidden>
+
     <div class="panel">
-      <p id="question-number"></p>
-      <h3 id="question"></h3>
-      <div id="options"></div>
-      <div class="toolbar">
-        <button id="previous">Previous</button>
-        <button id="next">Next</button>
-      </div>
+        <h2 id="subjectTitle"></h2>
+        Time remaining: <span id="timer"></span>
+        <p id="progress"></p>
+        <div class="palette" id="palette"></div>
     </div>
-    <div id="palette"></div>
-    <button class="submit" id="submit">Submit Test</button>
-  </section>
 
-  <section id="results" hidden>
-    <h2>Test Results</h2>
-    <div class="panel" id="score"></div>
-    <button id="return-home">Back to Dashboard</button>
+    <div class="panel">
+        <h3 id="question"></h3>
+        <div id="options"></div>
+
+        <div class="navigation">
+            <button class="secondary"
+                onclick="move(-1)">Previous</button>
+
+            <button class="secondary"
+                onclick="clearAnswer()">Clear Answer</button>
+
+            <button class="primary"
+                onclick="move(1)">Next</button>
+
+            <button class="submit"
+                onclick="finish(false)">Submit Test</button>
+        </div>
+    </div>
+
+</section>
+
+<section id="result" hidden>
+    <div class="panel">
+        <h2>Test Results</h2>
+        <div id="score"></div>
+        <button class="primary"
+            onclick="location.reload()">New Test</button>
+    </div>
+
     <h2>Answer Review</h2>
     <div id="review"></div>
-  </section>
+</section>
+
 </main>
 
-<footer>Harish Exam Portal | Practice for Success</footer>
+<script>
+
+const bank = {
+
+"Indian History": [
+    ["Which Harappan site is famous for its dockyard?",
+    ["Harappa","Lothal","Kalibangan","Rakhigarhi"],1,
+    "Lothal in Gujarat is famous for its dockyard."],
+
+    ["Who founded the Mauryan Empire?",
+    ["Ashoka","Bindusara","Chandragupta Maurya","Harsha"],2,
+    "Chandragupta Maurya founded the Mauryan Empire."],
+
+    ["The Battle of Plassey occurred in:",
+    ["1757","1764","1857","1773"],0,
+    "The Battle of Plassey took place in 1757."]
+],
+
+"Indian Polity": [
+    ["Which Article provides the Right to Constitutional Remedies?",
+    ["Article 14","Article 19","Article 21","Article 32"],3,
+    "Article 32 allows individuals to approach the Supreme Court for enforcement of Fundamental Rights."],
+
+    ["Fundamental Duties were added by which amendment?",
+    ["44th","42nd","73rd","86th"],1,
+    "The 42nd Amendment Act, 1976 introduced Fundamental Duties."],
+
+    ["The Finance Commission is constituted under:",
+    ["Article 280","Article 324","Article 356","Article 148"],0,
+    "Article 280 provides for the Finance Commission."]
+],
+
+"Indian Economy": [
+    ["Fiscal deficit equals:",
+    ["Revenue expenditure minus revenue receipts",
+    "Total expenditure minus total receipts excluding borrowings",
+    "Exports minus imports",
+    "Fiscal deficit minus interest payments"],1,
+    "Fiscal deficit represents the government's total borrowing requirement."],
+
+    ["Which institution publishes India's Consumer Price Index (Combined)?",
+    ["RBI","NITI Aayog","NSO","SEBI"],2,
+    "The National Statistical Office publishes CPI Combined."],
+
+    ["Primary deficit equals:",
+    ["Fiscal deficit minus interest payments",
+    "Revenue deficit plus interest",
+    "Fiscal deficit plus interest",
+    "Revenue receipts minus expenditure"],0,
+    "Primary deficit excludes interest payments from fiscal deficit."]
+],
+
+"Telangana Movement": [
+    ["Telangana State was formed on:",
+    ["1 November 1956","2 June 2014",
+    "9 December 2009","17 September 1948"],1,
+    "Telangana became a separate state on 2 June 2014."],
+
+    ["The Gentlemen's Agreement was signed in:",
+    ["1948","1952","1956","1969"],2,
+    "The Gentlemen's Agreement was signed in 1956."],
+
+    ["The major Jai Telangana agitation occurred in:",
+    ["1969","1972","1983","1991"],0,
+    "The major separate Telangana agitation took place in 1969."]
+],
+
+"Arithmetic & Reasoning": [
+    ["What is 25% of 480?",
+    ["100","110","120","140"],2,
+    "480 multiplied by 25 divided by 100 equals 120."],
+
+    ["What is the HCF of 24 and 36?",
+    ["6","12","18","24"],1,
+    "12 is the greatest common factor of 24 and 36."],
+
+    ["Find the next number: 2, 6, 12, 20, 30.",
+    ["36","40","42","48"],2,
+    "The pattern is n multiplied by n+1. The next term is 6 × 7 = 42."]
+]
+
+};
+
+let questions = [];
+let answers = [];
+let current = 0;
+let remaining = 0;
+let clock;
+let active = false;
+
+const get = id => document.getElementById(id);
+
+Object.keys(bank).forEach(subject => {
+    const button = document.createElement("button");
+    button.className = "subject";
+    button.textContent = subject + " (" +
+        bank[subject].length + " MCQs)";
+    button.onclick = () => start(subject);
+    get("subjects").appendChild(button);
+});
+
+function start(subject) {
+    questions = bank[subject];
+    answers = Array(questions.length).fill(null);
+    current = 0;
+    remaining = questions.length * 60;
+    active = true;
+
+    get("selection").hidden = true;
+    get("exam").hidden = false;
+    get("subjectTitle").textContent = subject;
+
+    render();
+    updateTimer();
+
+    clock = setInterval(() => {
+        remaining--;
+        updateTimer();
+
+        if (remaining <= 0) {
+            finish(true);
+        }
+    }, 1000);
+}
+
+function updateTimer() {
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+
+    get("timer").textContent =
+        minutes + ":" + String(seconds).padStart(2,"0");
+}
+
+function render() {
+    const q = questions[current];
+
+    get("progress").textContent =
+        "Question " + (current + 1) +
+        " of " + questions.length;
+
+    get("question").textContent = q[0];
+    get("options").innerHTML = "";
+    get("palette").innerHTML = "";
+
+    q[1].forEach((option,i) => {
+        const button = document.createElement("button");
+
+        button.className = "option" +
+            (answers[current] === i ? " selected" : "");
+
+        button.textContent =
+            String.fromCharCode(65+i) + ". " + option;
+
+        button.onclick = () => {
+            answers[current] = i;
+            render();
+        };
+
+        get("options").appendChild(button);
+    });
+
+    questions.forEach((q,i) => {
+        const button = document.createElement("button");
+
+        button.className = "number" +
+            (answers[i] !== null ? " answered" : "") +
+            (current === i ? " current" : "");
+
+        button.textContent = i + 1;
+
+        button.onclick = () => {
+            current = i;
+            render();
+        };
+
+        get("palette").appendChild(button);
+    });
+}
+
+function move(direction) {
+    current = Math.max(0,
+        Math.min(questions.length-1,current+direction));
+    render();
+}
+
+function clearAnswer() {
+    answers[current] = null;
+    render();
+}
+
+function finish(auto) {
+    if (!active) return;
+
+    if (!auto && !confirm("Submit your test?")) return;
+
+    active = false;
+    clearInterval(clock);
+
+    let correct = 0;
+    let wrong = 0;
+    let skipped = 0;
+
+    questions.forEach((q,i) => {
+        if (answers[i] === null) skipped++;
+        else if (answers[i] === q[2]) correct++;
+        else wrong++;
+    });
+
+    const attempted = correct + wrong;
+
+    const accuracy = attempted
+        ? (correct / attempted * 100).toFixed(1)
+        : "0.0";
+
+    get("exam").hidden = true;
+    get("result").hidden = false;
+
+    get("score").innerHTML = `
+        <h1>${correct} / ${questions.length}</h1>
+        <p class="correct">Correct: ${correct}</p>
+        <p class="wrong">Incorrect: ${wrong}</p>
+        <p>Unanswered: ${skipped}</p>
+        <p>Accuracy: ${accuracy}%</p>
+    `;
+
+    get("review").innerHTML = "";
+
+    questions.forEach((q,i) => {
+        const panel = document.createElement("div");
+        panel.className = "panel";
+
+        panel.innerHTML = `
+            <h3>${i+1}. ${q[0]}</h3>
+            <p>Your answer: ${
+                answers[i] === null
+                ? "Not answered"
+                : q[1][answers[i]]
+            }</p>
+            <p class="correct">
+                Correct answer: ${q[1][q[2]]}
+            </p>
+            <p><strong>Explanation:</strong> ${q[3]}</p>
+        `;
+
+        get("review").appendChild(panel);
+    });
+
+    window.scrollTo(0,0);
+}
+
+</script>
 </body>
 </html>
