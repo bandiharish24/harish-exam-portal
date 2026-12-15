@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Library | Harish Exam Portal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172b4d;
+}
+
+header {
+    background: #102c4c;
+    color: white;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 15px 0 8px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px;
+}
+
+.library {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.book {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #00000010;
+}
+
+.cover {
+    background: #173b59;
+    color: white;
+    min-height: 230px;
+    border-radius: 6px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.cover h2 {
+    font-size: 30px;
+}
+
+.details {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.read-btn {
+    display: block;
+    text-align: center;
+    background: #2563eb;
+    color: white;
+    padding: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.read-btn:hover {
+    background: #1d4ed8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">← Back to Dashboard</a>
+    <h1>Digital Library</h1>
+    <p>Learn today. Achieve tomorrow.</p>
+</header>
+
+<main class="container">
+
+<h2>Subject Books</h2>
+
+<div class="library">
+
+<article class="book">
+
+    <div class="cover">
+        <small>HARISH EXAM PORTAL</small>
+        <h2>Indian History & Culture</h2>
+        <small>Telangana PC Prelims</small>
+    </div>
+
+    <h2>Indian History and Culture</h2>
+
+    <p class="details">
+        44 Pages | 72 Topics | 4 Parts
+    </p>
+
+    <p class="details">
+        Ancient India, Medieval India,
+        Modern India, Art and Culture.
+    </p>
+
+    <p>English with Telugu terms</p>
+
+    <a class="read-btn" href="reader.html">
+        Read Book
+    </a>
+
+</article>
+
+</div>
+
+</main>
+
+<footer>
+    Harish Exam Portal | Digital Library
+</footer>
+
+</body>
+</html>
