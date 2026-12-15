@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harish Exam Portal</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase.js" defer></script>
+  <script src="questions.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="session.js" defer></script>
+</head>
+<body>
+<div id="account"></div>
+<header>
+  <h1>Harish Exam Portal</h1>
+  <p>Learn • Practice • Achieve</p>
+</header>
+
+<div style="text-align:center; padding:20px;">
+    <a href="library.html"
+       style="display:inline-block;
+              background:#2563eb;
+              color:white;
+              padding:15px 30px;
+              border-radius:8px;
+              text-decoration:none;
+              font-weight:bold;">
+        📚 Digital Library
+    </a>
+</div>
+
+<main>
+  <section id="home">
+    <h2>TGPSC Group 2 Preparation</h2>
+    <p>Select a subject to start your practice test.</p>
+    <div id="subjects" class="grid"></div>
+    <h2>Recent Test History</h2>
+    <div id="history"></div>
+  </section>
+
+  <section id="exam" hidden>
+    <div class="toolbar">
+      <h2 id="exam-title"></h2>
+      <strong id="timer"></strong>
+    </div>
+    <progress id="progress"></progress>
+    <div class="panel">
+      <p id="question-number"></p>
+      <h3 id="question"></h3>
+      <div id="options"></div>
+      <div class="toolbar">
+        <button id="previous">Previous</button>
+        <button id="next">Next</button>
+      </div>
+    </div>
+    <div id="palette"></div>
+    <button class="submit" id="submit">Submit Test</button>
+  </section>
+
+  <section id="results" hidden>
+    <h2>Test Results</h2>
+    <div class="panel" id="score"></div>
+    <button id="return-home">Back to Dashboard</button>
+    <h2>Answer Review</h2>
+    <div id="review"></div>
+  </section>
+</main>
+
+<footer>Harish Exam Portal | Practice for Success</footer>
+</body>
+</html>
