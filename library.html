@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital Library | Harish Exam Portal</title>
 
 <style>
@@ -15,7 +15,7 @@ body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #f1f5f9;
-    color: #172b4d;
+    color: #1e293b;
 }
 
 header {
@@ -24,73 +24,129 @@ header {
     padding: 25px;
 }
 
-header h1 {
-    margin: 15px 0 8px;
-}
-
 header a {
     color: white;
     text-decoration: none;
 }
 
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 25px;
+header h1 {
+    margin-bottom: 8px;
 }
 
-.library {
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    flex: 1;
+    background: white;
+    padding: 15px 5px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 26px;
+    color: #2563eb;
+}
+
+#search {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+.bookshelf {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 18px;
 }
 
 .book {
     background: white;
-    padding: 20px;
+    padding: 12px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px #00000010;
+    box-shadow: 0 3px 10px #00000010;
 }
 
 .cover {
-    background: #173b59;
-    color: white;
-    min-height: 230px;
+    height: 210px;
     border-radius: 6px;
-    padding: 25px;
+    padding: 16px;
+    color: white;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    box-shadow: inset 5px 0 0 #ffffff25;
 }
 
 .cover h2 {
-    font-size: 30px;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.cover small {
+    font-size: 10px;
+    letter-spacing: 1px;
 }
 
 .details {
+    font-size: 12px;
     color: #64748b;
-    line-height: 1.6;
+    min-height: 30px;
 }
 
-.read-btn {
+.read {
     display: block;
-    text-align: center;
     background: #2563eb;
     color: white;
-    padding: 14px;
-    border-radius: 8px;
+    text-align: center;
+    padding: 12px;
+    border-radius: 6px;
     text-decoration: none;
     font-weight: bold;
 }
 
-.read-btn:hover {
-    background: #1d4ed8;
+.pending {
+    background: #e2e8f0;
+    color: #64748b;
+    text-align: center;
+    padding: 12px;
+    border-radius: 6px;
 }
 
 footer {
     text-align: center;
-    padding: 25px;
+    padding: 30px;
     color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 400px) {
+    .container {
+        padding: 12px;
+    }
+
+    .bookshelf {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .cover h2 {
+        font-size: 17px;
+    }
 }
 </style>
 </head>
@@ -99,50 +155,145 @@ footer {
 
 <header>
     <a href="index.html">← Back to Dashboard</a>
-    <h1>Digital Library</h1>
-    <p>Learn today. Achieve tomorrow.</p>
+    <h1>📚 Digital Library</h1>
+    <p>Learn Today. Achieve Tomorrow.</p>
 </header>
 
 <main class="container">
 
-<h2>Subject Books</h2>
-
-<div class="library">
-
-<article class="book">
-
-    <div class="cover">
-        <small>HARISH EXAM PORTAL</small>
-        <h2>Indian History & Culture</h2>
-        <small>Telangana PC Prelims</small>
+<div class="stats">
+    <div class="stat">
+        <strong id="total">0</strong>
+        Subjects
     </div>
-
-    <h2>Indian History and Culture</h2>
-
-    <p class="details">
-        44 Pages | 72 Topics | 4 Parts
-    </p>
-
-    <p class="details">
-        Ancient India, Medieval India,
-        Modern India, Art and Culture.
-    </p>
-
-    <p>English with Telugu terms</p>
-
-    <a class="read-btn" href="reader.html">
-        Read Book
-    </a>
-
-</article>
-
+    <div class="stat">
+        <strong id="available">0</strong>
+        Available
+    </div>
+    <div class="stat">
+        <strong id="pending">0</strong>
+        Upcoming
+    </div>
 </div>
+
+<input type="search" id="search"
+placeholder="Search subjects..."
+aria-label="Search subjects">
+
+<h2>Explore Subjects</h2>
+
+<div class="bookshelf" id="bookshelf"></div>
+
+<p id="empty" hidden>No matching subjects found.</p>
 
 </main>
 
 <footer>
-    Harish Exam Portal | Digital Library
+    Harish Exam Portal © 2026
 </footer>
+
+<script>
+const books = [
+    {
+        name: "Indian History & Culture",
+        color: "#173b59",
+        details: "44 Pages • 72 Topics • 4 Parts",
+        link: "reader.html"
+    },
+    {
+        name: "Indian Polity",
+        color: "#7c2d12"
+    },
+    {
+        name: "Indian Economy",
+        color: "#166534"
+    },
+    {
+        name: "Telangana Economy",
+        color: "#115e59"
+    },
+    {
+        name: "Telangana History & Culture",
+        color: "#854d0e"
+    },
+    {
+        name: "Telangana Movement",
+        color: "#9d174d"
+    },
+    {
+        name: "Indian & Telangana Society",
+        color: "#5b21b6"
+    },
+    {
+        name: "Indian Geography",
+        color: "#0369a1"
+    },
+    {
+        name: "Telangana Geography",
+        color: "#365314"
+    },
+    {
+        name: "General Science & Technology",
+        color: "#4338ca"
+    },
+    {
+        name: "Arithmetic & Reasoning",
+        color: "#374151"
+    },
+    {
+        name: "Current Affairs",
+        color: "#991b1b"
+    }
+];
+
+function displayBooks(search = "") {
+    const shelf = document.getElementById("bookshelf");
+    shelf.innerHTML = "";
+
+    const filtered = books.filter(book =>
+        book.name.toLowerCase().includes(search.toLowerCase())
+    );
+
+    document.getElementById("empty").hidden =
+        filtered.length !== 0;
+
+    filtered.forEach(book => {
+        shelf.innerHTML += `
+        <article class="book">
+            <div class="cover"
+                 style="background:${book.color}">
+                <small>HARISH EXAM PORTAL</small>
+                <h2>${book.name}</h2>
+                <small>COMPETITIVE EXAMS</small>
+            </div>
+
+            <p class="details">
+                ${book.details || "Not yet uploaded"}
+            </p>
+
+            ${book.link
+                ? `<a class="read" href="${book.link}">
+                    Read Book
+                   </a>`
+                : `<div class="pending">Coming Soon</div>`
+            }
+        </article>`;
+    });
+}
+
+const available = books.filter(book => book.link).length;
+
+document.getElementById("total").textContent = books.length;
+document.getElementById("available").textContent = available;
+document.getElementById("pending").textContent =
+    books.length - available;
+
+document.getElementById("search").addEventListener(
+    "input", event => displayBooks(event.target.value)
+);
+
+displayBooks();
+</script>
 
 </body>
 </html>
