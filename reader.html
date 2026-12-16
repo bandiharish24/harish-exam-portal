@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book Reader | Harish Exam Portal</title>
+
+<title>PDF Reader | Harish Exam Portal</title>
 
 <style>
 * {
@@ -14,13 +15,17 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #e2e8f0;
+    background: #f1f5f9;
 }
 
 header {
-    background: #102c4c;
+    background: #1d4ed8;
     color: white;
     padding: 18px;
+}
+
+header h2 {
+    margin: 12px 0 0;
 }
 
 header a {
@@ -28,23 +33,20 @@ header a {
     text-decoration: none;
 }
 
-header h2 {
-    margin-bottom: 5px;
-}
-
 .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 12px;
     background: white;
+    padding: 15px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
-.btn {
+.button {
     background: #2563eb;
     color: white;
     padding: 12px 18px;
-    border-radius: 6px;
+    border-radius: 8px;
     text-decoration: none;
 }
 
@@ -52,44 +54,143 @@ iframe {
     width: 100%;
     height: 80vh;
     border: none;
+    background: white;
 }
 
-.notice {
-    padding: 12px;
+#status {
+    padding: 25px;
     text-align: center;
     color: #475569;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    padding: 15px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
 }
 </style>
 </head>
 
 <body>
 
+<div id="status" role="status">
+    Verifying your login...
+</div>
+
+<main id="reader" class="hidden">
+
 <header>
     <a href="library.html">← Back to Library</a>
-    <h2>Indian History & Culture</h2>
-    <small>44 Pages | 72 Topics | 4 Parts</small>
+    <h2>Indian History &amp; Culture</h2>
 </header>
 
 <div class="toolbar">
+    <span>Digital Library</span>
 
-    <a class="btn"
-       href="https://nofjbmlemnzolwpjqmlr.supabase.co/storage/v1/object/public/books/Harish-Indian-History-Study-Guide.pdf"
+    <a id="openPDF"
+       class="button"
        target="_blank"
        rel="noopener noreferrer">
-       Open Full PDF
+        Open Full PDF
     </a>
-
 </div>
 
-<iframe
-    title="Indian History Study Guide"
-    src="https://nofjbmlemnzolwpjqmlr.supabase.co/storage/v1/object/public/books/Harish-Indian-History-Study-Guide.pdf">
-</iframe>
+<iframe id="pdfFrame" title="Indian History PDF"></iframe>
 
-<p class="notice">
-    If the book does not display,
-    click Open Full PDF.
-</p>
+<footer>
+    Harish Exam Portal | Digital Library
+</footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+let pdfURL = null;
+
+async function loadBook() {
+
+    const status = document.getElementById("status");
+
+    try {
+
+        if (typeof db === "undefined") {
+            throw new Error("Supabase connection unavailable.");
+        }
+
+        const { data, error } = await db.auth.getUser();
+
+        if (error || !data.user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        db.auth.onAuthStateChange((event) => {
+            if (event === "SIGNED_OUT") {
+
+                if (pdfURL) {
+                    URL.revokeObjectURL(pdfURL);
+                }
+
+                window.location.replace("login.html");
+            }
+        });
+
+        status.textContent = "Loading your textbook...";
+
+        const { data: file, error: fileError } =
+            await db.storage
+                .from("books")
+                .download(
+                    "Harish-Indian-History-Study-Guide.pdf"
+                );
+
+        if (fileError) throw fileError;
+
+        if (!file) {
+            throw new Error("PDF file not found.");
+        }
+
+        pdfURL = URL.createObjectURL(
+            new Blob([file], { type: "application/pdf" })
+        );
+
+        document.getElementById("pdfFrame").src = pdfURL;
+
+        document.getElementById("openPDF").href = pdfURL;
+
+        status.classList.add("hidden");
+
+        document.getElementById("reader")
+            .classList.remove("hidden");
+
+    } catch (error) {
+
+        status.textContent =
+            "Unable to open textbook: " + error.message;
+
+        status.style.color = "#dc2626";
+
+        console.error(error);
+    }
+}
+
+window.addEventListener("pagehide", () => {
+    if (pdfURL) {
+        URL.revokeObjectURL(pdfURL);
+    }
+});
+
+loadBook();
+
+</script>
 
 </body>
 </html>
