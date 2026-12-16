@@ -3,82 +3,362 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Login | Harish Exam Portal</title>
-
-<link rel="stylesheet" href="style.css">
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="supabase.js" defer></script>
-<script src="auth.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Harish Exam Portal</title>
 
 <style>
-.auth-card {
-  max-width: 420px;
-  margin: 35px auto;
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f4ff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.container {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px #00000015;
+}
+h1 {
+    color: #1d4ed8;
+    text-align: center;
+    font-size: 25px;
+}
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.secondary {
+    background: #e8efff;
+    color: #1d4ed8;
 }
 input {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 16px;
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
 }
-.auth-card button {
-  width: 100%;
-  margin-top: 12px;
+.link {
+    color: #2563eb;
+    text-align: center;
+    cursor: pointer;
+    margin-top: 18px;
+}
+#message {
+    margin-top: 18px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.hidden {
+    display: none;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>Harish Exam Portal</h1>
-  <p>Student Account</p>
-</header>
+<div class="container">
 
-<main>
-  <div class="panel auth-card">
-    <h2 id="auth-title">Student Login</h2>
+<h1>Harish Exam Portal</h1>
+<p class="subtitle">Learn • Practice • Succeed</p>
 
-    <form id="auth-form">
-
-      <input id="full-name"
-        type="text"
-        placeholder="Full Name"
-        autocomplete="name"
-        hidden>
-
-      <input id="email"
-        type="email"
-        placeholder="Email Address"
-        autocomplete="email"
-        required>
-
-      <input id="password"
-        type="password"
-        placeholder="Password"
-        minlength="8"
-        autocomplete="current-password"
-        required>
-
-      <button id="auth-submit" type="submit">
-        Login
-      </button>
-
-    </form>
-
-    <button id="toggle-mode" type="button">
-      Create New Account
+<div class="tabs" id="tabs">
+    <button onclick="showForm('login')">Login</button>
+    <button class="secondary" onclick="showForm('register')">
+        Register
     </button>
+</div>
 
-    <p id="message" role="status"></p>
+<form id="login">
+    <h2>Welcome Back</h2>
 
-    <a href="index.html">Back to Homepage</a>
-  </div>
-</main>
+    <input type="email" id="loginEmail"
+        placeholder="Email address" required>
 
+    <input type="password" id="loginPassword"
+        placeholder="Password" required>
+
+    <button type="submit">Sign In</button>
+
+    <p class="link" onclick="showForm('forgot')">
+        Forgot Password?
+    </p>
+</form>
+
+<form id="register" class="hidden">
+    <h2>Create Account</h2>
+
+    <input type="text" id="fullName"
+        placeholder="Full name" required>
+
+    <input type="email" id="registerEmail"
+        placeholder="Email address" required>
+
+    <input type="password" id="registerPassword"
+        placeholder="Password (minimum 8 characters)"
+        minlength="8" required>
+
+    <input type="password" id="confirmPassword"
+        placeholder="Confirm password" required>
+
+    <button type="submit">Create Account</button>
+</form>
+
+<form id="forgot" class="hidden">
+    <h2>Reset Password</h2>
+
+    <input type="email" id="resetEmail"
+        placeholder="Registered email" required>
+
+    <button type="submit">Send Recovery Link</button>
+
+    <p class="link" onclick="showForm('login')">
+        Back to Login
+    </p>
+</form>
+
+<form id="reset" class="hidden">
+    <h2>Set New Password</h2>
+
+    <input type="password" id="newPassword"
+        placeholder="New password"
+        minlength="8" required>
+
+    <button type="submit">Update Password</button>
+</form>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+const homeURL = new URL("index.html", location.href).href;
+const loginURL = new URL("login.html", location.href).href;
+
+const recoveryMode =
+    new URLSearchParams(location.search).get("mode") === "reset" ||
+    location.hash.includes("type=recovery");
+
+function showForm(name) {
+    ["login", "register", "forgot", "reset"].forEach(id => {
+        document.getElementById(id).classList.toggle(
+            "hidden", id !== name
+        );
+    });
+
+    document.getElementById("tabs").classList.toggle(
+        "hidden", name === "reset"
+    );
+
+    document.getElementById("message").textContent = "";
+}
+
+function message(text, success = false) {
+    const element = document.getElementById("message");
+    element.textContent = text;
+    element.style.color = success ? "#15803d" : "#dc2626";
+}
+
+function value(id) {
+    return document.getElementById(id).value;
+}
+
+function handleForm(id, action) {
+    document.getElementById(id).addEventListener(
+        "submit", async event => {
+            event.preventDefault();
+
+            const button = event.currentTarget.querySelector(
+                'button[type="submit"]'
+            );
+
+            button.disabled = true;
+            message("Please wait...", true);
+
+            try {
+                if (typeof db === "undefined") {
+                    throw new Error(
+                        "Supabase connection unavailable."
+                    );
+                }
+
+                await action();
+
+            } catch (error) {
+                message(error.message || "Something went wrong.");
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+    );
+}
+
+// PASSWORD LOGIN
+
+handleForm("login", async () => {
+
+    const { data, error } =
+        await db.auth.signInWithPassword({
+            email: value("loginEmail").trim(),
+            password: value("loginPassword")
+        });
+
+    if (error) throw error;
+
+    if (!data.session) {
+        throw new Error("Login session was not created.");
+    }
+
+    message("Login successful! Opening dashboard...", true);
+
+    window.location.replace(homeURL);
+});
+
+// REGISTRATION
+
+handleForm("register", async () => {
+
+    const password = value("registerPassword");
+
+    if (password !== value("confirmPassword")) {
+        throw new Error("Passwords do not match.");
+    }
+
+    const { data, error } = await db.auth.signUp({
+        email: value("registerEmail").trim(),
+        password: password,
+        options: {
+            emailRedirectTo: loginURL,
+            data: {
+                full_name: value("fullName").trim()
+            }
+        }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+        window.location.replace(homeURL);
+    } else {
+        message(
+            "Check your email for the confirmation link. " +
+            "After confirming your email, you can sign in.",
+            true
+        );
+    }
+});
+
+// FORGOT PASSWORD
+
+handleForm("forgot", async () => {
+
+    const { error } =
+        await db.auth.resetPasswordForEmail(
+            value("resetEmail").trim(),
+            {
+                redirectTo: loginURL + "?mode=reset"
+            }
+        );
+
+    if (error) throw error;
+
+    message(
+        "Check your email for the password recovery link.",
+        true
+    );
+});
+
+// UPDATE PASSWORD
+
+handleForm("reset", async () => {
+
+    const { error } = await db.auth.updateUser({
+        password: value("newPassword")
+    });
+
+    if (error) throw error;
+
+    const { error: logoutError } = await db.auth.signOut();
+
+    if (logoutError) throw logoutError;
+
+    showForm("login");
+    message("Password updated. Please sign in.", true);
+
+    history.replaceState(null, "", loginURL);
+});
+
+// CHECK EXISTING SESSION
+
+async function initialize() {
+
+    if (typeof db === "undefined") {
+        message("Unable to connect to Supabase.");
+        return;
+    }
+
+    if (recoveryMode) {
+        showForm("reset");
+    }
+
+    db.auth.onAuthStateChange(event => {
+        if (event === "PASSWORD_RECOVERY") {
+            showForm("reset");
+        }
+    });
+
+    try {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session && !recoveryMode) {
+            window.location.replace(homeURL);
+        }
+
+    } catch (error) {
+        message(error.message);
+    }
+}
+
+initialize();
+
+</script>
 </body>
 </html>
