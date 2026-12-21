@@ -5,7 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>PDF Reader | Harish Exam Portal</title>
+<title>Textbook Reader | Harish Exam Portal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase.js" defer></script>
 
 <style>
 * {
@@ -16,16 +19,13 @@ body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #f1f5f9;
+    color: #1e293b;
 }
 
 header {
-    background: #1d4ed8;
+    background: #1e3a8a;
     color: white;
-    padding: 18px;
-}
-
-header h2 {
-    margin: 12px 0 0;
+    padding: 20px;
 }
 
 header a {
@@ -46,7 +46,7 @@ header a {
     background: #2563eb;
     color: white;
     padding: 12px 18px;
-    border-radius: 8px;
+    border-radius: 7px;
     text-decoration: none;
 }
 
@@ -54,142 +54,166 @@ iframe {
     width: 100%;
     height: 80vh;
     border: none;
-    background: white;
+    background: #e2e8f0;
 }
 
 #status {
-    padding: 25px;
+    padding: 30px;
     text-align: center;
-    color: #475569;
 }
 
-.hidden {
+[hidden] {
     display: none !important;
-}
-
-footer {
-    padding: 15px;
-    text-align: center;
-    color: #64748b;
-    font-size: 13px;
 }
 </style>
 </head>
 
 <body>
 
-<div id="status" role="status">
-    Verifying your login...
-</div>
-
-<main id="reader" class="hidden">
-
 <header>
-    <a href="library.html">← Back to Library</a>
-    <h2>Indian History &amp; Culture</h2>
+    <a href="library.html">← Digital Library</a>
+    <h2 id="bookTitle">Textbook Reader</h2>
 </header>
 
-<div class="toolbar">
-    <span>Digital Library</span>
+<div id="status">Verifying your account...</div>
 
-    <a id="openPDF"
-       class="button"
-       target="_blank"
-       rel="noopener noreferrer">
-        Open Full PDF
-    </a>
+<div id="reader" hidden>
+
+    <div class="toolbar">
+        <a href="library.html" class="button">
+            Back to Library
+        </a>
+
+        <a id="openPdf"
+           class="button"
+           target="_blank"
+           rel="noopener noreferrer">
+            Open Full PDF
+        </a>
+    </div>
+
+    <iframe id="pdfFrame" title="Textbook PDF"></iframe>
+
 </div>
 
-<iframe id="pdfFrame" title="Indian History PDF"></iframe>
-
-<footer>
-    Harish Exam Portal | Digital Library
-</footer>
-
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-
 <script>
-
-let pdfURL = null;
-
-async function loadBook() {
+window.addEventListener("DOMContentLoaded", async () => {
 
     const status = document.getElementById("status");
+    const reader = document.getElementById("reader");
+    const frame = document.getElementById("pdfFrame");
+    const openPdf = document.getElementById("openPdf");
+
+    let pdfUrl = null;
+    let signedOut = false;
+
+    function clearPdf() {
+
+        frame.removeAttribute("src");
+        openPdf.removeAttribute("href");
+
+        if (pdfUrl) {
+            URL.revokeObjectURL(pdfUrl);
+            pdfUrl = null;
+        }
+    }
 
     try {
 
-        if (typeof db === "undefined") {
-            throw new Error("Supabase connection unavailable.");
-        }
+        const { data: { user }, error: authError } =
+            await db.auth.getUser();
 
-        const { data, error } = await db.auth.getUser();
-
-        if (error || !data.user) {
-            window.location.replace("login.html");
+        if (authError || !user) {
+            location.replace("login.html");
             return;
         }
 
-        db.auth.onAuthStateChange((event) => {
+        db.auth.onAuthStateChange(event => {
+
             if (event === "SIGNED_OUT") {
 
-                if (pdfURL) {
-                    URL.revokeObjectURL(pdfURL);
-                }
+                signedOut = true;
+                reader.hidden = true;
+                clearPdf();
 
-                window.location.replace("login.html");
+                location.replace("login.html");
             }
         });
 
-        status.textContent = "Loading your textbook...";
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const bookId = params.get("id");
+
+        if (!bookId) {
+            status.textContent =
+                "Please select a textbook from the Digital Library.";
+            return;
+        }
+
+        status.textContent = "Loading textbook...";
+
+        const { data: book, error: bookError } = await db
+            .from("books")
+            .select("id, title, file_path")
+            .eq("id", bookId)
+            .eq("published", true)
+            .maybeSingle();
+
+        if (bookError) throw bookError;
+
+        if (!book) {
+            status.textContent =
+                "This textbook is unavailable or unpublished.";
+            return;
+        }
+
+        if (signedOut) return;
+
+        document.getElementById("bookTitle")
+            .textContent = book.title;
+
+        document.title =
+            book.title + " | Harish Exam Portal";
+
+        status.textContent = "Opening PDF. Please wait...";
 
         const { data: file, error: fileError } =
             await db.storage
                 .from("books")
-                .download(
-                    "Harish-Indian-History-Study-Guide.pdf"
-                );
+                .download(book.file_path);
 
         if (fileError) throw fileError;
 
-        if (!file) {
-            throw new Error("PDF file not found.");
-        }
+        if (signedOut) return;
 
-        pdfURL = URL.createObjectURL(
-            new Blob([file], { type: "application/pdf" })
+        pdfUrl = URL.createObjectURL(
+            new Blob([file], {
+                type: "application/pdf"
+            })
         );
 
-        document.getElementById("pdfFrame").src = pdfURL;
+        frame.src = pdfUrl;
+        openPdf.href = pdfUrl;
 
-        document.getElementById("openPDF").href = pdfURL;
-
-        status.classList.add("hidden");
-
-        document.getElementById("reader")
-            .classList.remove("hidden");
+        status.hidden = true;
+        reader.hidden = false;
 
     } catch (error) {
+
+        clearPdf();
 
         status.textContent =
             "Unable to open textbook: " + error.message;
 
-        status.style.color = "#dc2626";
-
-        console.error(error);
     }
-}
 
-window.addEventListener("pagehide", () => {
-    if (pdfURL) {
-        URL.revokeObjectURL(pdfURL);
-    }
+    window.addEventListener("pagehide", event => {
+        if (!event.persisted) clearPdf();
+    });
+
 });
-
-loadBook();
-
 </script>
 
 </body>
