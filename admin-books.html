@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Textbooks | Harish Admin Portal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase.js" defer></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 22px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.book {
+    border: 1px solid #e2e8f0;
+    padding: 18px;
+    border-radius: 9px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.published {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.draft {
+    color: #b45309;
+    font-weight: bold;
+}
+
+#status, #message {
+    padding: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Harish Admin Portal</h2>
+    <a href="admin.html">← Admin Dashboard</a>
+</header>
+
+<main>
+
+<div id="status">Verifying administrator access...</div>
+
+<div id="adminPanel" hidden>
+
+    <section class="card">
+        <h2>Upload New Textbook</h2>
+
+        <form id="bookForm">
+
+            <label for="subject">Select Subject</label>
+            <select id="subject" required>
+                <option value="">Select subject</option>
+            </select>
+
+            <label for="title">Book Title</label>
+            <input id="title" required maxlength="200"
+                   placeholder="Enter textbook title">
+
+            <label for="description">Description</label>
+            <textarea id="description" rows="4"
+                      maxlength="2000"
+                      placeholder="Enter book description"></textarea>
+
+            <label for="pdf">Select PDF File</label>
+            <input type="file" id="pdf"
+                   accept=".pdf,application/pdf" required>
+
+            <label for="publish">Publication Status</label>
+            <select id="publish">
+                <option value="true">Publish immediately</option>
+                <option value="false">Save as draft</option>
+            </select>
+
+            <button type="submit" id="uploadBtn">
+                Upload Textbook
+            </button>
+
+        </form>
+
+        <div id="message" role="status"></div>
+    </section>
+
+    <section class="card">
+        <h2>Uploaded Textbooks (<span id="count">0</span>)</h2>
+        <div id="bookList">Loading...</div>
+    </section>
+
+</div>
+</main>
+
+<script>
+window.addEventListener("DOMContentLoaded", async () => {
+
+    const status = document.getElementById("status");
+    const panel = document.getElementById("adminPanel");
+    const message = document.getElementById("message");
+    const subjectSelect = document.getElementById("subject");
+    const bookList = document.getElementById("bookList");
+    const form = document.getElementById("bookForm");
+    const uploadBtn = document.getElementById("uploadBtn");
+
+    try {
+        const { data: { user }, error: userError } =
+            await db.auth.getUser();
+
+        if (userError || !user) {
+            location.replace("login.html");
+            return;
+        }
+
+        const { data: isAdmin, error: adminError } =
+            await db.rpc("is_admin");
+
+        if (adminError || !isAdmin) {
+            status.textContent = "Access Denied. Administrators only.";
+            return;
+        }
+
+        status.textContent = "Administrator verified.";
+        panel.hidden = false;
+
+        db.auth.onAuthStateChange((event) => {
+            if (event === "SIGNED_OUT") {
+                panel.hidden = true;
+                location.replace("login.html");
+            }
+        });
+
+        await loadSubjects();
+        await loadBooks();
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+
+    async function loadSubjects() {
+
+        const { data, error } = await db
+            .from("subjects")
+            .select("id, name")
+            .order("name");
+
+        if (error) throw error;
+
+        subjectSelect.replaceChildren(
+            new Option("Select subject", "")
+        );
+
+        data.forEach(subject => {
+            subjectSelect.add(
+                new Option(subject.name, subject.id)
+            );
+        });
+    }
+
+    async function loadBooks() {
+
+        const { data, error } = await db
+            .from("books")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            bookList.textContent = error.message;
+            return;
+        }
+
+        bookList.replaceChildren();
+        document.getElementById("count").textContent = data.length;
+
+        if (!data.length) {
+            bookList.textContent = "No textbooks uploaded.";
+            return;
+        }
+
+        data.forEach(book => {
+
+            const card = document.createElement("div");
+            card.className = "book";
+
+            const title = document.createElement("h3");
+            title.textContent = book.title;
+
+            const description = document.createElement("p");
+            description.textContent = book.description || "";
+
+            const publication = document.createElement("p");
+            publication.textContent =
+                book.published ? "Published" : "Draft";
+
+            publication.className =
+                book.published ? "published" : "draft";
+
+            const toggle = document.createElement("button");
+
+            toggle.textContent =
+                book.published ? "Unpublish" : "Publish";
+
+            toggle.onclick = async () => {
+
+                toggle.disabled = true;
+
+                const { error } = await db
+                    .from("books")
+                    .update({ published: !book.published })
+                    .eq("id", book.id)
+                    .select("id")
+                    .single();
+
+                if (error) {
+                    alert(error.message);
+                    toggle.disabled = false;
+                    return;
+                }
+
+                await loadBooks();
+            };
+
+            card.append(title, description, publication, toggle);
+            bookList.appendChild(card);
+        });
+    }
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const subjectId = subjectSelect.value;
+        const title = document.getElementById("title").value.trim();
+        const description =
+            document.getElementById("description").value.trim();
+
+        const file = document.getElementById("pdf").files[0];
+
+        const published =
+            document.getElementById("publish").value === "true";
+
+        if (!subjectId || !title || !file) {
+            message.textContent = "Complete all required fields.";
+            return;
+        }
+
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+            message.textContent = "Only PDF files are allowed.";
+            return;
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+            message.textContent = "PDF must be under 50 MB.";
+            return;
+        }
+
+        const signature = await file.slice(0, 5).text();
+
+        if (signature !== "%PDF-") {
+            message.textContent = "Invalid PDF file.";
+            return;
+        }
+
+        uploadBtn.disabled = true;
+        message.textContent = "Uploading textbook...";
+
+        let uploadedPath = null;
+
+        try {
+
+            const filePath = crypto.randomUUID() + ".pdf";
+
+            const { error: uploadError } = await db.storage
+                .from("books")
+                .upload(filePath, file, {
+                    contentType: "application/pdf",
+                    upsert: false
+                });
+
+            if (uploadError) throw uploadError;
+
+            uploadedPath = filePath;
+
+            const { error: insertError } = await db
+                .from("books")
+                .insert({
+                    subject_id: subjectId,
+                    title: title,
+                    description: description,
+                    file_path: filePath,
+                    published: published
+                });
+
+            if (insertError) throw insertError;
+
+            uploadedPath = null;
+
+            message.textContent = "Textbook uploaded successfully!";
+            form.reset();
+
+            await loadBooks();
+
+        } catch (error) {
+
+            message.textContent = "Error: " + error.message;
+
+            if (uploadedPath) {
+                message.textContent +=
+                    "\nCheck Storage for an unregistered file: "
+                    + uploadedPath;
+            }
+
+        } finally {
+            uploadBtn.disabled = false;
+        }
+    });
+});
+</script>
+
+</body>
+</html>
