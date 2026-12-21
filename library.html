@@ -2,20 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="supabase.js"></script>
-<script defer src="auth-guard.js"></script>
-
-<style>
-html {
-    visibility: hidden;
-}
-</style>
-
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Library | Harish Exam Portal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase.js" defer></script>
 
 <style>
 * {
@@ -24,15 +16,15 @@ html {
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
     background: #f1f5f9;
+    font-family: Arial, sans-serif;
     color: #1e293b;
 }
 
 header {
-    background: #102c4c;
+    background: #1e3a8a;
     color: white;
-    padding: 25px;
+    padding: 22px;
 }
 
 header a {
@@ -40,124 +32,109 @@ header a {
     text-decoration: none;
 }
 
-header h1 {
-    margin-bottom: 8px;
-}
-
-.container {
+main {
     max-width: 1200px;
     margin: auto;
-    padding: 20px;
+    padding: 24px;
+}
+
+.hero {
+    background: #2563eb;
+    color: white;
+    padding: 28px;
+    border-radius: 14px;
+    margin-bottom: 24px;
 }
 
 .stats {
     display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
 .stat {
-    flex: 1;
     background: white;
-    padding: 15px 5px;
+    padding: 20px;
     border-radius: 10px;
+    flex: 1;
     text-align: center;
 }
 
 .stat strong {
     display: block;
-    font-size: 26px;
     color: #2563eb;
+    font-size: 28px;
+    margin-bottom: 8px;
 }
 
 #search {
     width: 100%;
     padding: 15px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
     font-size: 16px;
-    margin-bottom: 25px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    margin-bottom: 24px;
 }
 
-.bookshelf {
+.grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns:
+        repeat(auto-fit, minmax(250px, 1fr));
     gap: 18px;
 }
 
-.book {
+.subject-card {
     background: white;
-    padding: 12px;
+    padding: 22px;
     border-radius: 12px;
-    box-shadow: 0 3px 10px #00000010;
-}
-
-.cover {
-    height: 210px;
-    border-radius: 6px;
-    padding: 16px;
-    color: white;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-shadow: inset 5px 0 0 #ffffff25;
-}
-
-.cover h2 {
-    font-size: 20px;
+    box-shadow: 0 3px 10px #0000000a;
     overflow-wrap: anywhere;
 }
 
-.cover small {
-    font-size: 10px;
-    letter-spacing: 1px;
+.icon {
+    font-size: 36px;
 }
 
-.details {
-    font-size: 12px;
+.book {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 14px;
+    margin-top: 14px;
+}
+
+.book h4 {
+    margin: 8px 0;
+}
+
+.book p {
     color: #64748b;
-    min-height: 30px;
+    font-size: 14px;
+    line-height: 1.6;
 }
 
-.read {
-    display: block;
+.button {
+    display: inline-block;
     background: #2563eb;
     color: white;
-    text-align: center;
-    padding: 12px;
-    border-radius: 6px;
+    padding: 11px 17px;
+    border-radius: 7px;
     text-decoration: none;
-    font-weight: bold;
+    margin-top: 10px;
 }
 
 .pending {
-    background: #e2e8f0;
     color: #64748b;
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 7px;
     text-align: center;
-    padding: 12px;
-    border-radius: 6px;
 }
 
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #64748b;
-    font-size: 13px;
+#status {
+    padding: 20px;
 }
 
-@media (max-width: 400px) {
-    .container {
-        padding: 12px;
-    }
-
-    .bookshelf {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .cover h2 {
-        font-size: 17px;
-    }
+[hidden] {
+    display: none !important;
 }
 </style>
 </head>
@@ -165,145 +142,217 @@ footer {
 <body>
 
 <header>
-    <a href="index.html">← Back to Dashboard</a>
-    <h1>📚 Digital Library</h1>
-    <p>Learn Today. Achieve Tomorrow.</p>
+    <h2>📚 Harish Digital Library</h2>
+    <a href="index.html">← Student Dashboard</a>
 </header>
 
-<main class="container">
+<main>
 
-<div class="stats">
-    <div class="stat">
-        <strong id="total">0</strong>
-        Subjects
+<div id="status">Verifying your account...</div>
+
+<div id="library" hidden>
+
+    <section class="hero">
+        <h1>Digital Library</h1>
+        <p>Your complete competitive examination study resources.</p>
+    </section>
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="subjectCount">0</strong>
+            Subjects
+        </div>
+
+        <div class="stat">
+            <strong id="bookCount">0</strong>
+            Textbooks
+        </div>
     </div>
-    <div class="stat">
-        <strong id="available">0</strong>
-        Available
-    </div>
-    <div class="stat">
-        <strong id="pending">0</strong>
-        Upcoming
-    </div>
+
+    <input
+        type="search"
+        id="search"
+        placeholder="Search subjects or textbooks..."
+        aria-label="Search library"
+    >
+
+    <div class="grid" id="subjectGrid"></div>
+
 </div>
-
-<input type="search" id="search"
-placeholder="Search subjects..."
-aria-label="Search subjects">
-
-<h2>Explore Subjects</h2>
-
-<div class="bookshelf" id="bookshelf"></div>
-
-<p id="empty" hidden>No matching subjects found.</p>
 
 </main>
 
-<footer>
-    Harish Exam Portal © 2026
-</footer>
-
 <script>
-const books = [
-    {
-        name: "Indian History & Culture",
-        color: "#173b59",
-        details: "44 Pages • 72 Topics • 4 Parts",
-        link: "reader.html"
-    },
-    {
-        name: "Indian Polity",
-        color: "#7c2d12"
-    },
-    {
-        name: "Indian Economy",
-        color: "#166534"
-    },
-    {
-        name: "Telangana Economy",
-        color: "#115e59"
-    },
-    {
-        name: "Telangana History & Culture",
-        color: "#854d0e"
-    },
-    {
-        name: "Telangana Movement",
-        color: "#9d174d"
-    },
-    {
-        name: "Indian & Telangana Society",
-        color: "#5b21b6"
-    },
-    {
-        name: "Indian Geography",
-        color: "#0369a1"
-    },
-    {
-        name: "Telangana Geography",
-        color: "#365314"
-    },
-    {
-        name: "General Science & Technology",
-        color: "#4338ca"
-    },
-    {
-        name: "Arithmetic & Reasoning",
-        color: "#374151"
-    },
-    {
-        name: "Current Affairs",
-        color: "#991b1b"
-    }
-];
+window.addEventListener("DOMContentLoaded", async () => {
 
-function displayBooks(search = "") {
-    const shelf = document.getElementById("bookshelf");
-    shelf.innerHTML = "";
+    const status = document.getElementById("status");
+    const library = document.getElementById("library");
+    const grid = document.getElementById("subjectGrid");
+    const search = document.getElementById("search");
 
-    const filtered = books.filter(book =>
-        book.name.toLowerCase().includes(search.toLowerCase())
-    );
+    let subjects = [];
+    let books = [];
+    let signedOut = false;
 
-    document.getElementById("empty").hidden =
-        filtered.length !== 0;
+    try {
 
-    filtered.forEach(book => {
-        shelf.innerHTML += `
-        <article class="book">
-            <div class="cover"
-                 style="background:${book.color}">
-                <small>HARISH EXAM PORTAL</small>
-                <h2>${book.name}</h2>
-                <small>COMPETITIVE EXAMS</small>
-            </div>
+        const { data: { user }, error: authError } =
+            await db.auth.getUser();
 
-            <p class="details">
-                ${book.details || "Not yet uploaded"}
-            </p>
+        if (authError || !user) {
+            location.replace("login.html");
+            return;
+        }
 
-            ${book.link
-                ? `<a class="read" href="${book.link}">
-                    Read Book
-                   </a>`
-                : `<div class="pending">Coming Soon</div>`
+        db.auth.onAuthStateChange(event => {
+            if (event === "SIGNED_OUT") {
+                signedOut = true;
+                library.hidden = true;
+                location.replace("login.html");
             }
-        </article>`;
-    });
-}
+        });
 
-const available = books.filter(book => book.link).length;
+        status.textContent = "Loading textbooks...";
 
-document.getElementById("total").textContent = books.length;
-document.getElementById("available").textContent = available;
-document.getElementById("pending").textContent =
-    books.length - available;
+        const [subjectResult, bookResult] =
+            await Promise.all([
 
-document.getElementById("search").addEventListener(
-    "input", event => displayBooks(event.target.value)
-);
+                db.from("subjects")
+                    .select("id, name")
+                    .order("name"),
 
-displayBooks();
+                db.from("books")
+                    .select("id, subject_id, title, description")
+                    .eq("published", true)
+                    .order("title")
+
+            ]);
+
+        if (subjectResult.error) {
+            throw subjectResult.error;
+        }
+
+        if (bookResult.error) {
+            throw bookResult.error;
+        }
+
+        subjects = subjectResult.data || [];
+        books = bookResult.data || [];
+
+        document.getElementById("subjectCount")
+            .textContent = subjects.length;
+
+        document.getElementById("bookCount")
+            .textContent = books.length;
+
+        if (signedOut) return;
+
+        renderLibrary();
+
+        status.hidden = true;
+        library.hidden = false;
+
+    } catch (error) {
+
+        status.textContent =
+            "Unable to load library: " + error.message;
+
+    }
+
+    function renderLibrary() {
+
+        const query = search.value.trim().toLowerCase();
+
+        grid.replaceChildren();
+
+        subjects.forEach(subject => {
+
+            const subjectBooks = books.filter(book =>
+                String(book.subject_id) === String(subject.id)
+            );
+
+            const subjectMatches =
+                subject.name.toLowerCase().includes(query);
+
+            const matchingBooks = subjectBooks.filter(book =>
+                subjectMatches ||
+                book.title.toLowerCase().includes(query) ||
+                (book.description || "").toLowerCase().includes(query)
+            );
+
+            if (!subjectMatches && !matchingBooks.length) {
+                return;
+            }
+
+            const card = document.createElement("section");
+            card.className = "subject-card";
+
+            const icon = document.createElement("div");
+            icon.className = "icon";
+            icon.textContent = "📚";
+
+            const heading = document.createElement("h3");
+            heading.textContent = subject.name;
+
+            const count = document.createElement("p");
+            count.textContent =
+                subjectBooks.length + " textbook(s)";
+
+            card.append(icon, heading, count);
+
+            if (!subjectBooks.length) {
+
+                const pending = document.createElement("div");
+                pending.className = "pending";
+                pending.textContent = "Coming Soon";
+
+                card.appendChild(pending);
+
+            } else {
+
+                matchingBooks.forEach(book => {
+
+                    const item = document.createElement("div");
+                    item.className = "book";
+
+                    const title = document.createElement("h4");
+                    title.textContent = book.title;
+
+                    const description = document.createElement("p");
+                    description.textContent =
+                        book.description || "PDF Study Material";
+
+                    const link = document.createElement("a");
+                    link.className = "button";
+                    link.textContent = "Read Textbook";
+
+                    link.href = "reader.html?id=" +
+                        encodeURIComponent(book.id);
+
+                    item.append(title, description, link);
+                    card.appendChild(item);
+
+                });
+
+            }
+
+            grid.appendChild(card);
+
+        });
+
+        if (!grid.children.length) {
+
+            const empty = document.createElement("p");
+            empty.textContent = "No matching subjects or textbooks.";
+
+            grid.appendChild(empty);
+
+        }
+    }
+
+    search.addEventListener("input", renderLibrary);
+
+});
 </script>
 
 </body>
