@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Subjects | Harish Admin Portal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #0f172a;
+    color: white;
+    padding: 22px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000009;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.secondary {
+    background: #64748b;
+}
+
+.subject {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.subject span {
+    overflow-wrap: anywhere;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#status {
+    padding: 40px;
+    text-align: center;
+}
+
+#message {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div id="status">
+    Verifying administrator permissions...
+</div>
+
+<main id="panel" class="hidden">
+
+<header>
+    <a href="admin.html">← Back to Admin Dashboard</a>
+    <h2>Manage Subjects</h2>
+    <p>Harish Admin Portal</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2 id="formTitle">Add New Subject</h2>
+
+        <form id="subjectForm">
+
+            <input
+                id="subjectName"
+                placeholder="Enter subject name"
+                maxlength="150"
+                required
+            >
+
+            <button id="saveButton" type="submit">
+                Add Subject
+            </button>
+
+            <button
+                id="cancelButton"
+                class="secondary hidden"
+                type="button">
+                Cancel
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Available Subjects</h2>
+
+        <p id="count">Loading...</p>
+
+        <div id="subjectList"></div>
+
+    </div>
+
+</div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+let editingId = null;
+
+function message(text, success = false) {
+
+    const element = document.getElementById("message");
+
+    element.textContent = text;
+
+    element.style.color =
+        success ? "#15803d" : "#dc2626";
+}
+
+async function initialize() {
+
+    try {
+
+        const { data, error } = await db.auth.getUser();
+
+        if (error || !data.user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        const { data: isAdmin, error: roleError } =
+            await db.rpc("is_admin");
+
+        if (roleError) throw roleError;
+
+        if (isAdmin !== true) {
+
+            document.getElementById("status").textContent =
+                "Access Denied. Administrators only.";
+
+            return;
+        }
+
+        db.auth.onAuthStateChange(event => {
+
+            if (event === "SIGNED_OUT") {
+
+                document.getElementById("panel")
+                    .classList.add("hidden");
+
+                window.location.replace("login.html");
+            }
+        });
+
+        document.getElementById("status")
+            .classList.add("hidden");
+
+        document.getElementById("panel")
+            .classList.remove("hidden");
+
+        await loadSubjects();
+
+    } catch (error) {
+
+        document.getElementById("panel")
+            .classList.add("hidden");
+
+        const status = document.getElementById("status");
+
+        status.classList.remove("hidden");
+
+        status.textContent = error.message;
+    }
+}
+
+async function loadSubjects() {
+
+    const { data, error } = await db
+        .from("subjects")
+        .select("id, name")
+        .order("name");
+
+    if (error) throw error;
+
+    const list = document.getElementById("subjectList");
+
+    list.replaceChildren();
+
+    document.getElementById("count").textContent =
+        data.length + " subjects";
+
+    data.forEach(subject => {
+
+        const row = document.createElement("div");
+
+        row.className = "subject";
+
+        const name = document.createElement("span");
+
+        name.textContent = subject.name;
+
+        const edit = document.createElement("button");
+
+        edit.textContent = "Edit";
+
+        edit.onclick = () => editSubject(subject);
+
+        row.append(name, edit);
+
+        list.appendChild(row);
+    });
+}
+
+function editSubject(subject) {
+
+    editingId = subject.id;
+
+    document.getElementById("subjectName").value =
+        subject.name;
+
+    document.getElementById("formTitle").textContent =
+        "Edit Subject";
+
+    document.getElementById("saveButton").textContent =
+        "Save Changes";
+
+    document.getElementById("cancelButton")
+        .classList.remove("hidden");
+
+    message("");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetForm() {
+
+    editingId = null;
+
+    document.getElementById("subjectForm").reset();
+
+    document.getElementById("formTitle").textContent =
+        "Add New Subject";
+
+    document.getElementById("saveButton").textContent =
+        "Add Subject";
+
+    document.getElementById("cancelButton")
+        .classList.add("hidden");
+}
+
+document.getElementById("cancelButton")
+    .addEventListener("click", () => {
+        resetForm();
+        message("");
+    });
+
+document.getElementById("subjectForm")
+    .addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const name = document
+            .getElementById("subjectName").value.trim();
+
+        if (!name) {
+            message("Enter a subject name.");
+            return;
+        }
+
+        const button = document.getElementById("saveButton");
+
+        button.disabled = true;
+
+        const currentId = editingId;
+
+        try {
+
+            let result;
+
+            if (currentId !== null) {
+
+                result = await db
+                    .from("subjects")
+                    .update({ name })
+                    .eq("id", currentId)
+                    .select("id")
+                    .single();
+
+            } else {
+
+                result = await db
+                    .from("subjects")
+                    .insert({ name })
+                    .select("id")
+                    .single();
+            }
+
+            if (result.error) throw result.error;
+
+            resetForm();
+
+            message(
+                currentId !== null
+                    ? "Subject updated successfully!"
+                    : "Subject added successfully!",
+                true
+            );
+
+            try {
+                await loadSubjects();
+            } catch (error) {
+                message(
+                    "Subject saved, but list refresh failed: " +
+                    error.message
+                );
+            }
+
+        } catch (error) {
+
+            message(error.message);
+
+        } finally {
+
+            button.disabled = false;
+        }
+    });
+
+initialize();
+
+</script>
+
+</body>
+</html>
